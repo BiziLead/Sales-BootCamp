@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>هشت ایستگاه فروش کاربردی با هوش مصنوعی</title>
+  <style>
+    :root{
+      --bg:#07111f;
+      --bg2:#0b1b30;
+      --card:rgba(255,255,255,.08);
+      --card2:rgba(255,255,255,.13);
+      --line:rgba(255,255,255,.16);
+      --text:#f6fbff;
+      --muted:#b8c7d9;
+      --accent:#18d2b5;
+      --accent2:#f9b44e;
+      --accent3:#7aa7ff;
+      --danger:#ff6b8b;
+      --shadow:0 24px 70px rgba(0,0,0,.42);
+      --radius:32px;
+      --font: Vazirmatn, IRANSans, Segoe UI, Tahoma, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:var(--bg);font-family:var(--font);color:var(--text);overflow:hidden}
+    body:before{
+      content:"";position:fixed;inset:-20%;z-index:0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(24,210,181,.25), transparent 26%),
+        radial-gradient(circle at 75% 10%, rgba(122,167,255,.26), transparent 30%),
+        radial-gradient(circle at 80% 78%, rgba(249,180,78,.17), transparent 28%),
+        linear-gradient(135deg,#07111f,#0b1b30 58%,#091323);
+      animation:bgMove 14s ease-in-out infinite alternate;
+    }
+    @keyframes bgMove{from{transform:scale(1) rotate(0deg)}to{transform:scale(1.08) rotate(2deg)}}
+    .deck{position:relative;z-index:1;height:100vh;width:100vw;display:flex;align-items:center;justify-content:center;padding:34px}
+    .slide{
+      position:absolute;inset:34px;display:none;overflow:hidden;
+      border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.045));
+      box-shadow:var(--shadow);backdrop-filter: blur(18px);
+      padding:54px 64px;
+    }
+    .slide.active{display:block;animation:slideIn .62s cubic-bezier(.2,.8,.2,1)}
+    @keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+    .slide:after{content:"";position:absolute;inset:auto -80px -120px auto;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(24,210,181,.16),transparent 66%);pointer-events:none}
+    .kicker{display:inline-flex;align-items:center;gap:10px;color:#07111f;background:linear-gradient(90deg,var(--accent),#a7fff0);border-radius:999px;padding:10px 18px;font-weight:800;font-size:18px;box-shadow:0 10px 30px rgba(24,210,181,.18)}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:64px;line-height:1.2;letter-spacing:-1px;margin-top:30px;max-width:850px}
+    h2{font-size:44px;line-height:1.28;margin-bottom:26px;letter-spacing:-.5px}
+    h3{font-size:26px;margin-bottom:12px;color:#fff}
+    p{font-size:22px;line-height:1.95;color:var(--muted)}
+    .lead{font-size:27px;line-height:1.9;color:#e5efff;max-width:900px;margin-top:26px}
+    .meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:36px}
+    .pill{border:1px solid var(--line);background:rgba(255,255,255,.08);padding:12px 18px;border-radius:999px;font-size:19px;color:#eaf4ff}
+    .grid{display:grid;gap:18px}
+    .grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}.grid.four{grid-template-columns:repeat(4,1fr)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:23px 24px;min-height:120px;position:relative;overflow:hidden}
+    .card:before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent3),var(--accent2));opacity:.85}
+    .card b{font-size:25px;color:#fff;display:block;margin-bottom:8px}.card span,.card li{font-size:19px;line-height:1.75;color:var(--muted)}
+    ul{padding:0 22px 0 0;margin:8px 0 0}.compact li{margin-bottom:6px}.no-bullet{list-style:none;padding:0}.no-bullet li{position:relative;padding-right:26px}.no-bullet li:before{content:"";position:absolute;right:0;top:14px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+    .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:28px}.num{font-size:74px;font-weight:900;color:rgba(255,255,255,.08);line-height:.9}
+    .station{display:grid;grid-template-columns:76px 1fr;gap:18px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}.badge{width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;color:#06101d;font-size:27px;font-weight:900}.station h3{font-size:23px;margin-bottom:6px}.station p{font-size:18px;line-height:1.65}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}.step{padding:20px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.075);min-height:130px}.step strong{display:block;font-size:23px;margin-bottom:12px;color:#fff}.step small{font-size:17px;line-height:1.65;color:var(--muted)}
+    .big-number{font-size:116px;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent3));-webkit-background-clip:text;color:transparent}
+    .split{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;height:100%}.visual{position:relative;min-height:450px;border-radius:30px;background:linear-gradient(145deg,rgba(24,210,181,.13),rgba(122,167,255,.08));border:1px solid var(--line);overflow:hidden}.orbit{position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;animation:spin 18s linear infinite}.orbit.o1{width:330px;height:330px;right:80px;top:58px}.orbit.o2{width:220px;height:220px;right:135px;top:114px;animation-direction:reverse}.dot{position:absolute;width:22px;height:22px;background:var(--accent2);border-radius:50%;box-shadow:0 0 30px rgba(249,180,78,.6)}.o1 .dot{right:24px;top:48px}.o2 .dot{left:22px;bottom:45px}@keyframes spin{to{transform:rotate(360deg)}}.center-icon{position:absolute;right:184px;top:164px;width:120px;height:120px;border-radius:34px;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;color:#07111f;font-size:58px;font-weight:900;box-shadow:0 20px 60px rgba(24,210,181,.25)}
+    .mini-chart{height:250px;display:flex;align-items:end;gap:18px;padding:18px 10px 8px}.bar{flex:1;border-radius:18px 18px 6px 6px;background:linear-gradient(180deg,var(--accent),rgba(24,210,181,.25));min-height:38px;animation:grow .9s ease-out both}.bar:nth-child(2){height:56%;animation-delay:.1s}.bar:nth-child(3){height:74%;animation-delay:.2s}.bar:nth-child(4){height:44%;animation-delay:.3s}.bar:nth-child(5){height:86%;animation-delay:.4s}.bar:nth-child(6){height:65%;animation-delay:.5s}@keyframes grow{from{height:0;opacity:.3}}
+    .timeline{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:28px}.t{border:1px solid var(--line);background:rgba(255,255,255,.08);border-radius:20px;padding:16px 10px;text-align:center;min-height:115px}.t b{display:block;font-size:25px;color:var(--accent);margin-bottom:8px}.t span{font-size:15px;line-height:1.55;color:var(--muted)}
+    .nav{position:fixed;z-index:10;left:34px;right:34px;bottom:22px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.buttons{display:flex;gap:10px;pointer-events:auto}.btn{border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;border-radius:16px;padding:12px 18px;font-family:var(--font);font-size:16px;cursor:pointer}.btn:hover{background:rgba(255,255,255,.18)}.counter{font-size:16px;color:var(--muted)}.progress{position:fixed;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:20;width:0;transition:width .35s ease}.hint{position:fixed;z-index:10;right:50%;transform:translateX(50%);bottom:29px;color:rgba(255,255,255,.45);font-size:14px}.brand{position:absolute;left:46px;top:38px;color:rgba(255,255,255,.48);font-size:16px}.author{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:13px 18px;border-radius:18px;background:rgba(24,210,181,.12);border:1px solid rgba(24,210,181,.35);color:#fff;font-size:20px;font-weight:800}.author span{color:var(--accent2)}
+    .slide.active .fade{animation:fadeUp .78s ease both}.slide.active .fade.d1{animation-delay:.08s}.slide.active .fade.d2{animation-delay:.16s}.slide.active .fade.d3{animation-delay:.24s}.slide.active .fade.d4{animation-delay:.32s}@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    @media(max-width:900px){.deck{padding:12px}.slide{inset:12px;padding:32px 24px;border-radius:22px;overflow:auto}h1{font-size:40px}h2{font-size:31px}.lead{font-size:20px}.grid.two,.grid.three,.grid.four,.split,.flow{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(2,1fr)}.visual{min-height:280px}.nav{left:16px;right:16px}.hint{display:none}.brand{display:none}.slide:after{display:none}}
+    @media print{html,body{height:auto;overflow:visible;background:#fff;color:#111}.deck{display:block;height:auto;padding:0}.slide{position:relative;display:block !important;inset:auto;page-break-after:always;background:#fff;color:#111;border:none;box-shadow:none;border-radius:0;height:100vh}.nav,.progress,.hint{display:none}p,.card span,.card li,.step small,.station p{color:#333}.card,.step,.station{border:1px solid #ddd;background:#fff}.kicker{color:#063;background:#dff}.num{color:#ddd}}
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <main class="deck" id="deck">
+    <section class="slide active">
+      <div class="brand">طرح اجرایی دوره فروش</div>
+      <div class="split">
+        <div>
+          <div class="kicker fade">دوره ۲۴ ساعته، ۸ جلسه ۳ ساعته</div>
+          <h1 class="fade d1">هشت ایستگاه فروش کاربردی با هوش مصنوعی</h1>
+          <p class="lead fade d2">از تحقیق بازار تا ساخت سیستم فروش؛ یک مسیر عملی برای یادگیری فروش، تمرین موقعیت‌های واقعی و استفاده درست از AI در تصمیم‌گیری، تمرین و پیگیری.</p>
+          <div class="meta fade d3">
+            <span class="pill">مقدماتی تا متوسط</span>
+            <span class="pill">کارگاهی و پروژه‌محور</span>
+            <span class="pill">مناسب فروش، توسعه کسب‌وکار و مدیران</span>
+          </div>
+          <div class="author fade d4"><span>طراح و مجری:</span> دکتر احسان آذرنیک</div>
+        </div>
+        <div class="visual fade d2">
+          <div class="orbit o1"><span class="dot"></span></div>
+          <div class="orbit o2"><span class="dot"></span></div>
+          <div class="center-icon">AI</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">مسئله‌ای که دوره حل می‌کند</h2><div class="num">۰۱</div></div>
+      <p class="lead fade d1">در بسیاری از کسب‌وکارها فروش به تماس بیشتر، توضیح بیشتر و تخفیف بیشتر محدود شده است؛ درحالی‌که گلوگاه اصلی معمولاً در شناخت بازار، انتخاب مشتری، کشف نیاز و پیگیری درست پنهان است.</p>
+      <div class="grid three" style="margin-top:32px">
+        <div class="card fade d2"><b>بازار نامشخص</b><span>فروشنده دقیق نمی‌داند کجا باید تمرکز کند و کدام بخش بازار ارزش بیشتری دارد.</span></div>
+        <div class="card fade d3"><b>مشتری نامتناسب</b><span>زمان زیادی صرف کسانی می‌شود که نیاز، بودجه یا آمادگی خرید ندارند.</span></div>
+        <div class="card fade d4"><b>فرایند پراکنده</b><span>اطلاعات، پیگیری‌ها و دلایل برد و باخت معامله به‌درستی ثبت و تحلیل نمی‌شود.</span></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">هدف اصلی دوره</h2><div class="num">۰۲</div></div>
+      <div class="split">
+        <div>
+          <p class="lead fade d1">شرکت‌کننده باید در پایان دوره بتواند یک مسیر فروش منظم، مشتری‌محور و قابل اندازه‌گیری برای محصول یا خدمت واقعی خود طراحی کند.</p>
+          <ul class="no-bullet compact fade d2" style="margin-top:26px">
+            <li>بازار و مشتری مناسب را تشخیص دهد.</li>
+            <li>سرنخ باکیفیت بسازد و ارزیابی کند.</li>
+            <li>نیاز واقعی مشتری را با سؤال و گوش‌دادن کشف کند.</li>
+            <li>پیشنهاد فروش متناسب ارائه دهد.</li>
+            <li>اعتراض، مذاکره و پیگیری را حرفه‌ای مدیریت کند.</li>
+          </ul>
+        </div>
+        <div class="card fade d3" style="min-height:390px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+          <div class="big-number">۸</div>
+          <h3>ایستگاه حساس فروش</h3>
+          <p>هر جلسه روی یک گلوگاه واقعی فروش تمرکز دارد و به یک خروجی اجرایی ختم می‌شود.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">منطق مسیر یادگیری</h2><div class="num">۰۳</div></div>
+      <p class="lead fade d1">دوره از «قبل از فروش» شروع می‌شود؛ چون فروش موفق فقط در لحظه مذاکره ساخته نمی‌شود.</p>
+      <div class="timeline fade d2">
+        <div class="t"><b>۱</b><span>تحقیق بازار</span></div>
+        <div class="t"><b>۲</b><span>انتخاب بازار هدف</span></div>
+        <div class="t"><b>۳</b><span>شناخت مشتری</span></div>
+        <div class="t"><b>۴</b><span>ساخت سرنخ</span></div>
+        <div class="t"><b>۵</b><span>کشف نیاز</span></div>
+        <div class="t"><b>۶</b><span>پیشنهاد فروش</span></div>
+        <div class="t"><b>۷</b><span>اعتراض و مذاکره</span></div>
+        <div class="t"><b>۸</b><span>سیستم فروش</span></div>
+      </div>
+      <div class="card fade d3" style="margin-top:32px"><b>اصل طراحی</b><span>هر جلسه یک خروجی تولید می‌کند و خروجی‌ها در پایان به یک پرونده اجرایی فروش تبدیل می‌شوند.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ساختار هر جلسه ۳ ساعته</h2><div class="num">۰۴</div></div>
+      <div class="flow">
+        <div class="step fade d1"><strong>طرح مسئله</strong><small>شروع با یک موقعیت واقعی فروش و درگیرکردن تجربه شرکت‌کنندگان.</small></div>
+        <div class="step fade d2"><strong>آموزش علمی</strong><small>ارائه مدل‌ها، اصول و خطاهای رایج به زبان ساده و کاربردی.</small></div>
+        <div class="step fade d3"><strong>کارگاه عملی</strong><small>تمرین، نقش‌آفرینی، تحلیل مورد و اجرای موضوع روی یک کسب‌وکار واقعی.</small></div>
+        <div class="step fade d4"><strong>بازخورد</strong><small>ارزیابی توسط مدرس، گروه و AI؛ سپس تعیین مأموریت تا جلسه بعد.</small></div>
+      </div>
+      <div class="grid three" style="margin-top:30px">
+        <div class="card fade d2"><b>۲۰ دقیقه</b><span>طرح مسئله و گفت‌وگو</span></div>
+        <div class="card fade d3"><b>۸۰ دقیقه</b><span>آموزش و تمرین هدایت‌شده</span></div>
+        <div class="card fade d4"><b>۸۰ دقیقه</b><span>کارگاه، AI و بازخورد</span></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ایستگاه‌های ۱ و ۲: بازار قبل از فروش</h2><div class="num">۰۵</div></div>
+      <div class="grid two">
+        <div class="station fade d1"><div class="badge">۱</div><div><h3>تحقیق بازار و کشف فرصت فروش</h3><p>پرسش اصلی: آیا بازاری که انتخاب کرده‌ایم واقعاً ظرفیت و مسئله قابل توجهی دارد؟ خروجی: مسئله تحقیق، منابع اطلاعاتی، تحلیل رقبا و فرضیات بازار.</p></div></div>
+        <div class="station fade d2"><div class="badge">۲</div><div><h3>بخش‌بندی و انتخاب بازار هدف</h3><p>پرسش اصلی: از میان همه مشتریان احتمالی، کدام گروه ارزش تمرکز بیشتری دارد؟ خروجی: نقشه بخش‌بندی، معیار ارزیابی و بازار هدف اصلی.</p></div></div>
+      </div>
+      <div class="card fade d3" style="margin-top:32px"><b>نقش AI</b><span>کمک به طراحی سؤال تحقیق، دسته‌بندی اطلاعات، نقد فرضیات، پیشنهاد معیارهای بخش‌بندی و بررسی ریسک هر بخش بازار.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ایستگاه‌های ۳ و ۴: مشتری و سرنخ</h2><div class="num">۰۶</div></div>
+      <div class="grid two">
+        <div class="station fade d1"><div class="badge">۳</div><div><h3>شناخت مشتری و منطق تصمیم خرید</h3><p>پرسش اصلی: مشتری چگونه تصمیم می‌گیرد و چه عواملی بر انتخاب او اثر می‌گذارند؟ خروجی: پروفایل مشتری ایده‌آل و نقشه تصمیم خرید.</p></div></div>
+        <div class="station fade d2"><div class="badge">۴</div><div><h3>پیدا کردن سرنخ و آغاز ارتباط</h3><p>پرسش اصلی: مشتری مناسب را از کجا پیدا کنیم و چگونه گفت‌وگو را شروع کنیم؟ خروجی: برنامه پیدا کردن مشتری، معیار سرنخ و پیام اولیه.</p></div></div>
+      </div>
+      <div class="card fade d3" style="margin-top:32px"><b>نقش AI</b><span>شبیه‌سازی تیپ‌های مختلف مشتری، نقد پروفایل مشتری، طراحی پیام اولیه و شبیه‌سازی پاسخ‌های احتمالی مشتری.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ایستگاه‌های ۵ و ۶: مکالمه و پیشنهاد</h2><div class="num">۰۷</div></div>
+      <div class="grid two">
+        <div class="station fade d1"><div class="badge">۵</div><div><h3>کشف نیاز و ارزیابی فرصت فروش</h3><p>پرسش اصلی: آیا مشتری واقعاً مسئله‌ای دارد که ما بتوانیم آن را حل کنیم؟ خروجی: فرم کشف نیاز، بانک سؤال و معیارهای ارزیابی فرصت.</p></div></div>
+        <div class="station fade d2"><div class="badge">۶</div><div><h3>طراحی و ارائه پیشنهاد فروش</h3><p>پرسش اصلی: چگونه راه‌حل خود را به شکلی ارائه کنیم که برای مشتری مرتبط و قابل انتخاب باشد؟ خروجی: پیشنهاد فروش و ارائه کوتاه.</p></div></div>
+      </div>
+      <div class="card fade d3" style="margin-top:32px"><b>نقش AI</b><span>بازی‌کردن نقش مشتری تمرینی، تحلیل کیفیت سؤال‌ها، نقد پیشنهاد فروش و مشخص‌کردن ادعاهای کلی یا بدون مدرک.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ایستگاه‌های ۷ و ۸: توافق و سیستم</h2><div class="num">۰۸</div></div>
+      <div class="grid two">
+        <div class="station fade d1"><div class="badge">۷</div><div><h3>مدیریت اعتراض، مذاکره و نهایی‌کردن فروش</h3><p>پرسش اصلی: چگونه بدون دفاع عجولانه یا تخفیف سریع، مقاومت مشتری را مدیریت کنیم؟ خروجی: بانک اعتراضات، سیاست تخفیف و برنامه مذاکره.</p></div></div>
+        <div class="station fade d2"><div class="badge">۸</div><div><h3>پیگیری، حفظ مشتری و مدیریت سیستم فروش</h3><p>پرسش اصلی: چگونه فروش را از یک فعالیت فردی به یک فرایند منظم تبدیل کنیم؟ خروجی: قیف فروش، برنامه پیگیری و شاخص‌ها.</p></div></div>
+      </div>
+      <div class="card fade d3" style="margin-top:32px"><b>نقش AI</b><span>شبیه‌سازی مشتری سخت‌گیر، تحلیل مذاکره، طراحی پیام پیگیری، خلاصه‌سازی مکالمات و استخراج دلایل برد و باخت.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">AI در این دوره چه نقشی دارد؟</h2><div class="num">۰۹</div></div>
+      <div class="grid four">
+        <div class="card fade d1"><b>تحقیق</b><span>کمک به جمع‌آوری، دسته‌بندی و تبدیل داده‌ها به فرضیه‌های قابل بررسی.</span></div>
+        <div class="card fade d2"><b>تمرین</b><span>شبیه‌سازی مشتری، اعتراض، مذاکره و موقعیت‌های متنوع فروش.</span></div>
+        <div class="card fade d3"><b>نقد</b><span>بررسی پیام‌ها، پیشنهاد فروش، کیفیت سؤال‌ها و فرضیات ضعیف.</span></div>
+        <div class="card fade d4"><b>پیگیری</b><span>خلاصه‌سازی مکالمه، پیشنهاد اقدام بعدی و طراحی پیام‌های پیگیری.</span></div>
+      </div>
+      <div class="card fade d3" style="margin-top:30px"><b>اصل مهم</b><span>فراگیر ابتدا خودش فکر می‌کند، سپس AI را برای نقد، مقایسه و بهبود به کار می‌گیرد. AI جایگزین مشتری واقعی و تصمیم حرفه‌ای فروشنده نیست.</span></div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">پروژه نهایی شرکت‌کننده</h2><div class="num">۱۰</div></div>
+      <p class="lead fade d1">در پایان دوره، هر شرکت‌کننده یک پرونده اجرایی فروش دارد؛ نه فقط جزوه یا چند تکنیک پراکنده.</p>
+      <div class="grid three" style="margin-top:30px">
+        <div class="card fade d2"><b>قبل از فروش</b><ul class="compact"><li>تحلیل بازار و رقبا</li><li>انتخاب بازار هدف</li><li>پروفایل مشتری</li></ul></div>
+        <div class="card fade d3"><b>حین فروش</b><ul class="compact"><li>پیام شروع ارتباط</li><li>فرم کشف نیاز</li><li>پیشنهاد فروش</li><li>مدیریت اعتراض</li></ul></div>
+        <div class="card fade d4"><b>بعد از فروش</b><ul class="compact"><li>قیف فروش</li><li>برنامه پیگیری</li><li>شاخص‌های فروش</li><li>کاربردهای AI</li></ul></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">ارزیابی و سنجش پیشرفت</h2><div class="num">۱۱</div></div>
+      <div class="split">
+        <div class="grid" style="gap:16px">
+          <div class="card fade d1"><b>ارزیابی اولیه</b><span>اجرای یک موقعیت کوتاه فروش برای شناخت سطح شروع شرکت‌کننده.</span></div>
+          <div class="card fade d2"><b>ارزیابی مستمر</b><span>بررسی مشارکت، تحلیل، تمرین، استفاده درست از AI و تکمیل خروجی هر جلسه.</span></div>
+          <div class="card fade d3"><b>ارزیابی نهایی</b><span>ارائه پرونده فروش و اجرای یک سناریوی کامل از شروع ارتباط تا اقدام بعدی.</span></div>
+        </div>
+        <div class="visual fade d2" style="padding:38px">
+          <h3>تمرکز سنجش</h3>
+          <p>پیشرفت واقعی در کیفیت سؤال‌پرسیدن، تشخیص مشتری مناسب، مدیریت اعتراض، طراحی پیشنهاد و پیگیری فرصت‌ها.</p>
+          <div class="mini-chart"><div class="bar" style="height:38%"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="title-row"><h2 class="fade">جمع‌بندی اجرایی</h2><div class="num">۱۲</div></div>
+      <p class="lead fade d1">این دوره برای آموزش چند جمله آماده فروش طراحی نشده است. هدف، ساختن یک مسیر فروش قابل اجراست؛ مسیری که از بازار شروع می‌شود و به سیستم فروش قابل اندازه‌گیری می‌رسد.</p>
+      <div class="grid two" style="margin-top:30px">
+        <div class="card fade d2"><b>مزیت برای شرکت‌کننده</b><span>یادگیری فروش با تمرین واقعی، خروجی ملموس و استفاده کاربردی از AI در تمام مراحل.</span></div>
+        <div class="card fade d3"><b>مزیت برای سازمان</b><span>کاهش پراکندگی فروش، افزایش کیفیت سرنخ‌ها، بهترشدن مکالمات و امکان تحلیل عملکرد فروش.</span></div>
+      </div>
+      <div class="meta fade d4">
+        <span class="pill">۸ جلسه</span><span class="pill">۲۴ ساعت</span><span class="pill">کارگاهی</span><span class="pill">خروجی اجرایی</span><span class="pill">AI به‌عنوان ابزار</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="hint">با کلیدهای ← و → یا دکمه‌ها بین اسلایدها جابه‌جا شوید</div>
+  <nav class="nav">
+    <div class="buttons">
+      <button class="btn" id="next">بعدی</button>
+      <button class="btn" id="prev">قبلی</button>
+    </div>
+    <div class="counter" id="counter"></div>
+  </nav>
+
+  <script>
+    const slides=[...document.querySelectorAll('.slide')];
+    const counter=document.getElementById('counter');
+    const progress=document.getElementById('progress');
+    let index=0;
+    const toFaDigits = value => String(value).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    function show(i){
+      index=(i+slides.length)%slides.length;
+      slides.forEach((s,n)=>s.classList.toggle('active',n===index));
+      counter.textContent=`اسلاید ${toFaDigits(index+1)} از ${toFaDigits(slides.length)}`;
+      progress.style.width=`${((index+1)/slides.length)*100}%`;
+      location.hash=`slide-${index+1}`;
+    }
+    document.getElementById('next').onclick=()=>show(index+1);
+    document.getElementById('prev').onclick=()=>show(index-1);
+    addEventListener('keydown',e=>{
+      if(e.key==='ArrowLeft' || e.key==='PageDown' || e.key===' ') show(index+1);
+      if(e.key==='ArrowRight' || e.key==='PageUp') show(index-1);
+      if(e.key==='Home') show(0);
+      if(e.key==='End') show(slides.length-1);
+    });
+    const hash=location.hash.match(/slide-(\d+)/);
+    if(hash) index=Math.min(slides.length-1,Math.max(0,parseInt(hash[1])-1));
+    show(index);
+  </script>
+</body>
+</html>
